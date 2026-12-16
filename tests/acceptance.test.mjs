@@ -13,7 +13,7 @@ function setup(t,outputs){
   const calls=[]
   const service=createBridge(root,{runner:{info:{codex:{available:true},zcode:{available:true}},run:async req=>{
     calls.push(req)
-    return JSON.stringify(req.phase==='work'?{summary:'Export',files:[{path:'cases.json',content:outputs.shift()}]}:
+    return JSON.stringify(req.phase==='work'?{summary:'Export',files:[{path:req.task.paths[0],content:outputs.shift()}]}:
       {summary:'Looks good',verdict:'pass',issues:[]})
   }}})
   t.after(async()=>{await service.close();rmSync(root,{recursive:true,force:true})})
@@ -82,4 +82,63 @@ test('bad baselines fail before any provider call and a missing artifact cannot 
   const job=await submit({...project,reference:{path:'elsewhere.json',content:'[]'}})
   assert.equal(job.status,'changes')
   assert.match(job.comparison.reason,/未交付/)
+})
+
+test('reuse only delivered rows and request one new lead review with fresh acceptance evidence',async t=>{
+  const original='[[0,"fast"],[1,"fast"],[-1,"invalid"],["50","invalid"]]'
+  const {service,submit,calls}=setup(t,[original])
+  let job=await submit({...project,requireVerification:true})
+  assert.equal(job.status,'changes')
+  job=service.verify({...ref(job),outcome:'fail',taskId:'cases',summary:'four instead of two'})
+  for(const order of [null,[],[1,0],[0,0],[3,2],[2,7],['2',3],[-1,3],[2],['anything']]){
+    assert.throws(()=>service.reorder({...ref(job),order}))
+  }
+  const order=[2,3]
+  assert.throws(()=>service.reorder({...ref(job),order,confirm:false}),/确认/)
+  assert.throws(()=>service.reorder({...ref(job),order,revision:job.revision-1}),/版本/)
+  assert.equal(service.get(job.id).revision,job.revision)
+  assert.equal(calls.length,2)
+  service.reorder({...ref(job),order})
+  await service.idle()
+  job=service.get(job.id)
+  assert.deepEqual(calls.map(c=>c.phase),['work','review','review'])
+  assert.equal(job.tasks[0].attempts,1)
+  assert.equal(job.meter.deputy.calls,1)
+  assert.equal(job.meter.lead.calls,2)
+  assert.equal(job.tasks[0].output.files[0].content,project.reference.content)
+  assert.equal(job.previous.tasks[0].output.files[0].content,original)
+  assert.equal(job.comparison.outcome,'pass')
+  assert.equal(job.status,'ready')
+  assert.ok(job.events.some(e=>e.kind==='reordered'))
+  assert.ok(Buffer.from(bundle(job).base64,'base64').includes('localReorder'))
+  assert.equal(job.verification,null)
+  assert.throws(()=>service.accept(ref(job)),/测试/)
+  const restored=service.restore(ref(job))
+  assert.equal(restored.tasks[0].output.files[0].content,original)
+  assert.equal(restored.tasks[0].localReorder,undefined)
+  assert.equal(restored.verification.summary,'four instead of two')
+  assert.equal(restored.comparison.outcome,'fail')
+})
+
+test('never silently change a task with dependent deliveries',async t=>{
+  const {service,submit,calls}=setup(t,['[1,2]','[2,1]'])
+  const job=await submit({...project,reference:{path:'cases.json',content:'[2]'},tasks:[
+    task,{...task,id:'dependent',after:['cases'],paths:['downstream.json']}
+  ]})
+  assert.equal(job.status,'changes')
+  assert.throws(()=>service.reorder({...ref(job),order:[1]}))
+  assert.equal(calls.length,3)
+})
+
+test('the lead receives only the check outcome and existing file identity, never the digest or hidden data',async t=>{
+  const {service,submit,calls}=setup(t,['[true]',project.reference.content,'[]'])
+  const first=await submit(project)
+  service.rework({...ref(first),taskId:'cases',feedback:'Keep all inputs'})
+  await service.idle()
+  const messages=calls.map(call=>JSON.parse(call.prompt.split('\n').at(-1)))
+  assert.deepEqual(messages.map(m=>m.jsonCheck),[undefined,{path:'cases.json',outcome:'fail'},undefined,{path:'cases.json',outcome:'pass'}])
+  assert.ok(!calls.some(c=>c.prompt.includes(first.reference.digest)))
+  const missing=await submit({...project,reference:{path:'private-check-needle.json',content:'[false]'}})
+  assert.equal(missing.comparison.outcome,'fail')
+  assert.ok(!calls.some(c=>c.prompt.includes('private-check-needle')))
 })

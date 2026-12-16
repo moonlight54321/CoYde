@@ -1,4 +1,4 @@
-import {chooseReference,clearReference,getReference} from './acceptance.js'
+import {chooseReference,clearReference,getReference,selectProject,openDifferences,reworkNote,previewReorder,confirmedOrder} from './acceptance.js'
 import {$,dialog,t,toggleLanguage,language,api,close,toast,fail} from './studio-view.js'
 import {initCompanions} from './companions.js'
 import {keySetup,saveCredentials} from './direct.js'
@@ -58,6 +58,7 @@ async function load(id,select=true){
   const saved=id||sessionStorage.getItem(activeKey)
   const resolved=saved==='sample'||state.jobs.some(j=>j.id===saved)?saved:(state.jobs[0]?.id||'sample')
   job=resolved==='sample'?await call('example'):await call('get',{id:resolved})
+  selectProject(job.id)
   sessionStorage.setItem(activeKey,job.id)
   if(select){
     tab='tasks'
@@ -92,12 +93,24 @@ async function action(name,id,button){
     case 'duplicate':createForm(state,{copy:job});break
     case 'lead-zcode':case 'lead-codex':chooseLead(name.slice(5));break
     case 'clearReference':clearReference();break
+    case 'showDiff':openDifferences(job);break
+    case 'previewReorder':previewReorder(job);break
+    case 'confirmReorder':await apply('reorder',{order:confirmedOrder(job),confirm:true});break
+    case 'draftFeedback':{
+      const note=reworkNote(job)
+      actionDialog('rework',job.comparison.taskId,job)
+      $('#feedback').value=note
+      $('#feedback').focus()
+      break
+    }
     case 'addTask':addTask();break
     case 'removeTask':button.closest('.plan-row').remove();if($('#budgetNote'))paintCost();break
     case 'saveDraft':{
+      const original=$('#checkFile')?.files[0]
       const data={...draftData(),reference:await getReference()}
       if(data.mode==='api'&&$('#keyEditor'))await saveCredentials(state)
       const saved=await call('create',data)
+      selectProject(saved.id,original)
       close(true)
       await load(saved.id)
       break

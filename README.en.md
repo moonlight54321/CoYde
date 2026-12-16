@@ -38,6 +38,7 @@ Merge the snippet into the chosen client and start a new session. Ask it to use 
 - The default cap is three assignments. The lead gets the full brief. The deputy gets its task, direct dependencies and relevant rework context. Inspect what the lead writes into the plan. Custom parallel mode is available.
 - The optional correction pass reruns only the affected task and dependants, then requests one more review. It runs at most once. Manually retrying a job may still consume quota.
 - An optional local reference check compares JSON by canonical SHA-256. Array order and types matter. Independent test records are tied to the exact delivery. Generated code is never run or installed automatically by the scheduler.
+- **Inspect mismatch** shows the first 12 differences locally. If a standalone JSON array already contains every required item, **Preview local fix** can select and reorder the original rows. Confirm to send the resulting delivery to the lead for one review. Missing or changed rows still need rework. [See the ten-to-nine example](docs/gallery/reuse.png).
 - The service listens only on IPv4 loopback. Use it on a trusted machine. Existing CLI profiles can add context and affect billing. Review [local storage and trust boundaries](SECURITY.md) before enabling paid work.
 - Native client integration was exercised on Windows with synthetic loopback responses and a local model. The bundled cloud presets have transport tests. Account access, live cloud billing and relative model quality remain provider-specific.
 

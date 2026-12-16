@@ -19,7 +19,7 @@ const host = '127.0.0.1'
 const defaultDir = fileURLToPath(new URL('../../CoYde-Workspace', import.meta.url))
 const ui = fileURLToPath(new URL('../ui', import.meta.url))
 const lib = fileURLToPath(new URL('../lib', import.meta.url))
-const shared = new Set(['handoff.mjs','import.mjs'])
+const shared = new Set(['handoff.mjs','import.mjs','json-compare.mjs'])
 const caseStudy=fileURLToPath(new URL('../examples/latency', import.meta.url))
 const specimens=new Set(['before.mjs','after.mjs','cases.json'])
 const assets = new Map([
@@ -136,7 +136,7 @@ function bridgeAction(bridge,body) {
       if (job.revision!==body.revision) throw new RequestError(409,'工程已更新，请刷新')
       return bundle(job,body.taskId)
     }
-    case 'delegate': case 'decide': case 'localReview':
+    case 'delegate': case 'decide': case 'localReview': case 'reorder':
     case 'create': case 'start': case 'approve': case 'retry': case 'rework': case 'restore': case 'cancel': case 'accept': case 'verify': case 'recheck':
       return bridge[body.op](body)
     default: throw new RequestError(400,'未知调度操作')

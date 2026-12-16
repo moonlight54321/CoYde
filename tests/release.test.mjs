@@ -14,7 +14,7 @@ const read=name=>readFileSync(path(name),'utf8')
 
 test('a clean package starts a local bridge and offers offline demo and MCP entry points',()=>{
   const manifest=JSON.parse(read('package.json'))
-  assert.equal(manifest.version,'0.1.0')
+  assert.equal(manifest.version,'0.1.1')
   assert.match(manifest.scripts.ui,/serve\.mjs --agents/)
   for(const cmd of ['coyde-dispatch','coyde-mcp','coyde-connect'])assert.ok(read(manifest.bin[cmd]).startsWith('#!/usr/bin/env node'))
   const launch=read('CoYde.cmd')

@@ -221,6 +221,7 @@ const eventNames={
   decision:['等待原会话复核','Awaiting originating session'],delegated:['原会话直接派单','Assignment from session'],
   'local-review':['操作者改用独立复核','Operator switched to model review'],
   recheck:['仅重做带测试记录的复核','Rechecking with test evidence'],
+  reordered:['已在本机整理原交付，仅请主控复核','Reused delivered rows for lead review only'],
   'tests-pass':['已记录测试通过','Passing tests recorded'],'tests-fail':['已记录测试失败','Failing tests recorded'],
   created:['创建工程','Created project'],queued:['进入队列','Queued project'],'plan-start':['开始拆解任务','Planning started'],
   awaiting:['等待确认分工','Waiting for approval'],approved:['已确认分工','Approved plan'],dispatch:['开始派发子任务','Dispatched tasks'],

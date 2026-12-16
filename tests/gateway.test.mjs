@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {mkdtempSync,rmSync} from 'node:fs'
+import {mkdtempSync,rmSync,readFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {spawn} from 'node:child_process'
@@ -72,6 +72,7 @@ test('stdio MCP initialization, discovery, ping and tools/call exchange correctl
   assert.equal(replies.length,6)
   const get=id=>replies.find(r=>r.id===id)
   assert.equal(get(1).result.protocolVersion,'2025-06-18')
+  assert.equal(get(1).result.serverInfo.version,JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8')).version)
   assert.ok(get(2).result.tools.some(t=>t.name==='coyde_dispatch'&&t.inputSchema.type==='object'))
   assert.equal(JSON.parse(get(3).result.content[0].text).status,'draft')
   assert.deepEqual(get(4).result,{})

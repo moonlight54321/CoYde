@@ -20,6 +20,23 @@ node --test tests/release.test.mjs
 
 加入 JSON 对照后又重跑了一次。数据通过 9/9，程序仍只通过 15/18，漏掉 `1.5`、`499.5` 和 `Infinity`。载入该版交付，将三项实测失败退给负责函数的 ZCode，仅重新执行一次副手和一次主控复核。对照数据没有改动。审查修正版源代码后再独立执行，函数 18/18，数据 9/9。反向的一主一副联调也达到 18/18 和 9/9。这说明对照文件能检查数据，不能替你运行程序。
 
+## 一把临时 Key，九行数据，四次请求
+
+在 Chrome 中给主副两席配置同一个本机模型和一把临时测试 Key。重载草稿后确认计划。指定的九个输入与 [用例](../examples/latency/cases.json) 相同，交付文件名为 `latency.json`。副手交了十行，把 `-1` 搬到第八行，还加了一个 `1`。此前一次返工只改了摘要，文件原封未动。
+
+0.1.1 重新实跑时，浏览器标出七处差异，按旧下标 `7, 0, 2, 3, 4, 5, 6, 8, 9` 取回九项。没有复制参考文件里的值。确认后，服务端从自己保存的交付中按下标取出原文，核对规范化摘要，再交主控复核。四次请求依次为规划、执行、复核、整理后再复核，副手共执行一次。通过独立检查、录入测试记录并确认验收后，下载 ZIP，另用 Python 检查归档、清单、行数、类型、顺序和每行分类，九项全对。
+
+[差异截图](gallery/diff.png) · [本机整理预览](gallery/reuse.png) · [含原始失败样例的测试](../tests/json-compare.test.mjs)
+
+另一次测试中，主控先返回了不符合格式的复核，再把“保留无效输入并标记”误读成“移除无效输入”。重启后，重新配置临时 Key，在 **复核与测试** 录入实际通过的证据，点 **带测试记录复核** 后才通过。过程中未重跑副手。调用次数会随输出、失败和重试变化。
+
+可用下面两条命令在不接云端账号的情况下复现本地规则和界面操作。浏览器回归用固定回复重放，确保缺项、重复、文件选错、未确认和恢复上一版等路径能重复检查。
+
+```sh
+node --test tests/json-compare.test.mjs tests/acceptance.test.mjs
+node qa/comparison-ui.mjs
+```
+
 ## 验证层次
 
 | 层次 | 怎样测 | 能说明什么 |
@@ -43,5 +60,5 @@ node --test tests/release.test.mjs
 便携版附 [Node.js 24.24.0 x64](https://nodejs.org/en/blog/release/v24.24.0) 和原包 LICENSE。可用以下 PowerShell 命令核对下载的 ZIP，将结果与同一次 Release 的 `SHA256SUMS.txt` 对照。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\CoYde-0.1.0-windows-x64.zip'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\CoYde-0.1.1-windows-x64.zip'
 ```

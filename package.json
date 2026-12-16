@@ -1,6 +1,6 @@
 {
   "name": "coyde-core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "One lead, one deputy. Connect Codex and ZCode or pair two models with an API key.",
   "private": true,
   "type": "module",
@@ -18,7 +18,7 @@
     "offline": "node bin/serve.mjs",
     "dispatch": "node bin/dispatch.mjs",
     "connect": "node bin/connect.mjs",
-    "qa:ui": "node qa/dispatch-ui.mjs && node qa/direct-ui.mjs && node qa/browser.mjs && node qa/companions.mjs",
+    "qa:ui": "node qa/dispatch-ui.mjs && node qa/direct-ui.mjs && node qa/comparison-ui.mjs && node qa/browser.mjs && node qa/companions.mjs",
     "qa:native": "node qa/native.mjs && node qa/supervisor.mjs && node qa/supervisor.mjs --session",
     "start": "node bin/coyde.mjs",
     "demo": "node examples/demo.mjs",

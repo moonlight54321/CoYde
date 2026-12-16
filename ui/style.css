@@ -391,3 +391,28 @@ pre.source-code{max-height:55vh}
 .comparison-report.mismatch{color:var(--red);background:var(--rose)}
 .comparison-report small{font-family:Consolas,monospace;margin-left:auto}
 @media(max-width:540px){.comparison-input{flex-wrap:wrap}.comparison-report small{margin-left:0}}
+.comparison-report .secondary{font-size:12px;padding:6px 11px;min-height:32px}
+.diff-meta,.diff-heading,.diff-picker{display:flex;gap:7px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.diff-meta code,.diff-row code{white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:isolate;direction:ltr}
+.diff-meta code{font-weight:600;font-size:14px}
+.diff-picker{background:var(--soft);padding:9px 13px;font-size:13px;font-weight:550;border-radius:9px}
+.diff-picker span{overflow-wrap:anywhere;color:var(--muted)}
+.diff-picker .verified{color:var(--green)}
+.diff-picker label{position:relative;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;min-height:32px;overflow:hidden}
+.diff-picker label:focus-within{outline:3px solid #81a6ff86;outline-offset:2px}
+.diff-picker input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.diff-picker input::file-selector-button{cursor:pointer}
+.diff-heading{font-size:14px;margin:16px 0 9px}
+.diff-order{font-size:13px;color:var(--text);margin:10px 0 15px}
+.diff-order code{display:block;max-height:15vh;overflow:auto;overflow-wrap:anywhere;color:var(--blue);margin-top:6px}
+pre#reorderedContent{max-height:32dvh;white-space:pre-wrap;overflow-wrap:anywhere}
+.diff-list{list-style:none;max-height:min(46dvh,calc(90dvh - 350px));min-height:min(12dvh,125px);overflow:auto;scrollbar-width:thin;margin:0;padding:0;border:1px solid var(--line);border-radius:10px}
+.diff-row{display:grid;grid-template-columns:1.1fr 1fr 1fr;font-size:13px}
+.diff-row+.diff-row{border-top:1px solid var(--line)}
+.diff-row>div{min-width:0;padding:8px 12px}
+.diff-row>div:first-child{background:var(--soft)}
+.diff-row>div:last-child{background:var(--rose);color:var(--red)}
+.diff-row small,.diff-row code{display:block}
+.diff-row code{padding-top:2px}
+.dialog-body .diff-error{color:var(--red);margin-top:12px}
+@media(max-width:540px){.diff-row{grid-template-columns:1fr 1fr}.diff-row>div:first-child{grid-column:1/-1;display:flex;align-items:baseline;gap:9px}.diff-row>div:first-child small{flex:none}.diff-list{max-height:32dvh}}
