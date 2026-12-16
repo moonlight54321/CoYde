@@ -1,8 +1,8 @@
 <div align="center">
   <img src="ui/mark.svg" width="64" alt="">
   <h1>CoYde</h1>
-  <p><strong>强的拍板，便宜的干活。</strong></p>
-  <p>一个主控，一个低成本副手，最后由你验收。</p>
+  <p><strong>一个让 AI 指挥 AI 写代码的开发者工作台</strong></p>
+  <p>强主控负责派活和复核，低成本副手负责交付，你负责验收</p>
   <p>
     <a href="https://github.com/moonlight54321/CoYde/releases/latest">下载 Windows x64 便携版</a> ·
     <a href="README.en.md">English</a> ·
@@ -12,7 +12,9 @@
   </p>
 </div>
 
-让正在对话的 **Codex 指挥 ZCode**，或让 **ZCode 指挥 Codex**。写下任务、验收条件和文件名，副手交付，原会话亲自检查，再把决定留给你。这个模式下，工作台不再另开一个主控。
+以前开两个 AI 窗口，一个叫你把需求发过去，另一个叫你把报错贴回来。忙了一圈，干得最多的是你的 Ctrl+C 和 Ctrl+V。
+
+CoYde 让正在对话的 **Codex 指挥 ZCode**，或让 **ZCode 指挥 Codex**。说清任务、验收条件和文件名，副手交回文件，原会话亲自检查。主控直接用当前会话，不额外再开一个。
 
 没有装这两个客户端也能用。选服务商、填 API Key，工作台会给主控和副手各配一个模型。
 
@@ -82,15 +84,21 @@ Key 由本机服务在进程内持有。刷新页面或关闭标签页后仍可�
 
 ## 审核员有话说
 
-**招人预算只够两个，养宠物的预算倒是批了三个。**
+**它俩写代码，我负责摸鱼**
 
 <div align="center">
-  <img src="ui/crew.png" width="660" alt="DeepSeek 鲸鱼女仆、GPT 银白龙娘与 GLM 黑白狐娘">
+  <img src="ui/dragon.png" width="30%" alt="GPT 银白龙娘">
+  <img src="ui/fish-happy.png" width="33%" alt="摸摸 DeepSeek 鲸鱼女仆">
+  <img src="ui/fox.png" width="30%" alt="GLM 黑白狐娘">
 </div>
 
-在 **工作伙伴** 里领养 GPT 银白龙娘、DeepSeek 鲸鱼女仆或 GLM 黑白狐娘。她们会随着任务状态工作，摸头和真实交付能攒经验。一次一位，换班保留各自进度。星轨、紫晶、潮汐、月影四款边框可独立切换，也能一键关掉。
+中间这条叫 **DeepSeek**。在 **工作伙伴** 里领养鲸鱼女仆，点一下她会眯起眼睛笑，还能加 1 点经验。点到第八下就是二级了。
 
-伙伴只负责陪班，领养不等于切换服务商。没有额外模型请求。
+左边是 **GPT 银白龙娘**，右边是 **GLM 黑白狐娘**。三位都能陪你上班，换班保留各自进度。实际派工和验收也能攒经验。星轨、紫晶、潮汐、月影四款边框可独立切换或关闭。
+
+伙伴只在本机显示，选谁都不改变模型设置，不会多花一笔 API 费用。
+
+桌面上可以按住立绘拖到工作台内任意位置。状态条上的悬浮按钮能放大立绘或收回侧栏。用键盘时，聚焦悬浮按钮后按方向键移动，按 Esc 归位。手机上会自动切成紧凑布局。
 
 [领养画面](docs/gallery/companions.png) · [手机宽度](docs/gallery/mobile.png) · [英文深色界面](docs/gallery/english.png)
 

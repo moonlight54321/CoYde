@@ -37,6 +37,12 @@ node --test tests/json-compare.test.mjs tests/acceptance.test.mjs
 node qa/comparison-ui.mjs
 ```
 
+## 验证 0.1.2 的工作伙伴
+
+在新的浏览器配置里打开工作台，侧栏默认显示银白龙娘。打开 **工作伙伴**，选中鲸鱼女仆，领养后返回。点她的头，检查笑脸和经验提示。新领养且经验为零时，点八下升到二级。切换到会话页、刷新或换班再切回，确认进度保留。浏览器禁用本地存储时只在当前页面有效。
+
+用 `node --test tests/release.test.mjs` 核对六张透明图的尺寸、来源和缓存范围。用 `node qa/companions.mjs` 检查两页的中英文和明暗布局、旧偏好、图片不可用时的回退、减少动态效果和重复奖励。用 `node qa/dispatch-ui.mjs` 测试项目介绍页的表情预览与主控切换。
+
 ## 验证层次
 
 | 层次 | 怎样测 | 能说明什么 |
@@ -60,5 +66,5 @@ node qa/comparison-ui.mjs
 便携版附 [Node.js 24.24.0 x64](https://nodejs.org/en/blog/release/v24.24.0) 和原包 LICENSE。可用以下 PowerShell 命令核对下载的 ZIP，将结果与同一次 Release 的 `SHA256SUMS.txt` 对照。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\CoYde-0.1.1-windows-x64.zip'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\CoYde-0.1.2-windows-x64.zip'
 ```

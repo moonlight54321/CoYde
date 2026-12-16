@@ -223,6 +223,18 @@ try{
   assert.equal(await p.locator('#flowFirst').innerText(),'Codex')
   assert.equal(await p.locator('#flowSecond').innerText(),'Codex')
   assert.equal(await p.locator('#flowReview').innerText(),'ZCode')
+  const trio=p.locator('.portraits button')
+  assert.equal(await trio.count(),3)
+  for(const who of ['fish','dragon','fox']){
+    const face=p.locator('[data-companion="'+who+'"]')
+    await face.click()
+    await wait('[data-companion="'+who+'"].smiling')
+    assert.ok(await face.locator('img').evaluate(img=>img.src.endsWith('-happy.png') && img.naturalWidth>=1024))
+    assert.equal(await p.locator('#flowLead').innerText(),'ZCode')
+  }
+  await p.waitForSelector('.portraits .smiling',{state:'detached'})
+  await p.setViewportSize({width:320,height:720})
+  await fits()
   await p.setViewportSize({width:390,height:844})
   await fits()
   await shot('about-mobile')

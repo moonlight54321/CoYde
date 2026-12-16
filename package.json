@@ -1,6 +1,6 @@
 {
   "name": "coyde-core",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "One lead, one deputy. Connect Codex and ZCode or pair two models with an API key.",
   "private": true,
   "type": "module",

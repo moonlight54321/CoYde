@@ -44,6 +44,16 @@ Merge the snippet into the chosen client and start a new session. Ask it to use 
 
 ## Companions
 
-The silver dragon, whale maid and black-and-white fox react to tasks. You can adopt one at a time, pet them, pause motion and change the frame independently. These are local visual companions. Selecting one never changes the model or initiates a request.
+The two agents are coding. You finally have time to pet a whale.
+
+<div align="center">
+  <img src="ui/dragon.png" width="30%" alt="GPT, the silver dragon">
+  <img src="ui/fish-happy.png" width="33%" alt="DeepSeek, the smiling whale maid">
+  <img src="ui/fox.png" width="30%" alt="GLM, the black-and-white fox">
+</div>
+
+Choose **Companions** to adopt the silver dragon, whale maid or black-and-white fox. Click a companion to see her smile and earn 1 XP. Each keeps her own progress when you switch. Pause motion, adjust the frame or hide the portrait at any time. These interactions are local and never change your models or call a provider.
+
+Drag the portrait to float it inside the workbench. Focus the float button and use the arrow keys to move it, or press Esc to dock it again. Narrow screens automatically use a compact layout.
 
 Run `node --test` for the dependency-free checks. See [test notes](docs/TESTING.md), [configuration](docs/GUIDE.md) and [project charter](docs/PROJECT.md). CoYde is independent of the named providers.

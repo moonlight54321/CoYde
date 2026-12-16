@@ -30,7 +30,10 @@ const assets = new Map([
   ['companions.js', 'text/javascript; charset=utf-8'],
   ['acceptance.js', 'text/javascript; charset=utf-8'],
   ['direct.js', 'text/javascript; charset=utf-8'],
-  ['crew.png', 'image/png'],
+  ...['dragon', 'fish', 'fox'].flatMap(name => [
+    [name + '.png', 'image/png'],
+    [name + '-happy.png', 'image/png'],
+  ]),
   ['icons.js', 'text/javascript; charset=utf-8'],
   ['mark.svg', 'image/svg+xml'],
   ['studio.html', 'text/html; charset=utf-8'],
@@ -206,6 +209,8 @@ function serveAsset(req, res) {
     throw new RequestError(404, '找不到页面')
   }
   const bytes = readFileSync(join(dir, name))
+  // Only the bundled illustrations can be reused between page updates.
+  if (assets.get(name) === 'image/png') res.setHeader('Cache-Control', 'private, max-age=600')
   res.writeHead(200, { 'Content-Type': assets.get(name) })
   res.end(bytes)
 }

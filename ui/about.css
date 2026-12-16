@@ -114,18 +114,40 @@ q{quotes:none}
 @media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 .hero h1{font-size:clamp(51px,6.5vw,101px)}
 .parallel{top:39%;letter-spacing:.02em}
-.crew{display:grid;grid-template-columns:47fr 53fr;align-items:center;padding:44px 0 30px;border-bottom:1px solid var(--rule);background:radial-gradient(ellipse 53% 58% at 76% 52%,#34235480,transparent)}
-.crew .club{display:block;font:13px var(--mono);letter-spacing:.15em;color:#a799f1}
+.crew{display:grid;grid-template-columns:40fr 60fr;align-items:center;padding:54px 0;border-bottom:1px solid var(--rule)}
+.crew .club{display:block;font:600 14px "Segoe UI",sans-serif;letter-spacing:.12em;color:#b7abf9}
 .crew h2{font-size:clamp(32px,3.5vw,54px);line-height:1.23;letter-spacing:.01em;margin:17px 0 20px}
 .crew p{font-size:15px;line-height:1.9}
-.crew img{display:block;width:100%;height:auto}
+.portraits{display:grid;grid-template-columns:1fr 1.14fr 1fr;align-items:end;isolation:isolate}
+.portraits button{
+  --tint:#d7c6ff;
+  position:relative;min-width:0;padding:0 0 6px;
+  color:#c2cadb;font:400 clamp(12px,1vw,14px)/1.5 "Segoe UI","Microsoft YaHei",sans-serif;
+  touch-action:manipulation
+}
+.portraits button:nth-child(2){--tint:#8be3ff;z-index:1}
+.portraits button:nth-child(3){--tint:#efc5e6}
+.portraits img{display:block;width:110%;margin-left:-5%;height:auto;pointer-events:none}
+.portraits button:first-child img{margin-left:0}
+.portraits button:last-child img{margin-left:-10%}
+.portraits button::before{
+  content:"";position:absolute;inset:0 0 12%;pointer-events:none;z-index:-1;opacity:.18;
+  background:radial-gradient(closest-side,var(--tint),transparent);transition:opacity .2s
+}
+.portraits span{
+  display:block;border-top:1px solid #505878;margin:0 2px 1px;padding-top:10px;
+  color:var(--tint);font:650 clamp(14px,1.4vw,20px)/1.45 "Segoe UI",sans-serif
+}
+.portraits button:is(:hover,:focus-visible,.smiling)::before{opacity:.36}
+.portraits button:is(:hover,:focus-visible,.smiling) span{border-color:var(--tint)}
+@media(prefers-reduced-motion:reduce){.portraits button::before{transition:none}}
 .crew-link{display:inline-flex;align-items:center;gap:16px;background:#c8bdff;border-radius:9px;padding:14px 20px;font-size:15px;font-weight:650;color:#121729}
 .crew-link:hover{background:#ddd2ff}
 .disclosure{width:min(1250px,88vw);margin:-8px auto 36px;color:#8f9ab2;font-size:12px;line-height:1.7}
 @media(max-width:860px){
   .hero h1{font-size:min(13vw,84px)}
   .crew{grid-template-columns:1fr;gap:25px}
-  .crew img{grid-row:1;width:min(100%,540px);justify-self:center}
+  .portraits{grid-row:1;width:min(100%,620px);justify-self:center}
   .crew h2{font-size:min(9vw,50px)}
   .crew p{font-size:14px}
   .crew .actions{margin-top:24px}

@@ -14,7 +14,8 @@ const read=name=>readFileSync(path(name),'utf8')
 
 test('a clean package starts a local bridge and offers offline demo and MCP entry points',()=>{
   const manifest=JSON.parse(read('package.json'))
-  assert.equal(manifest.version,'0.1.1')
+  assert.equal(manifest.version,'0.1.2')
+  assert.ok(read('ui/board.js').includes('<span>v'+manifest.version+'</span>'))
   assert.match(manifest.scripts.ui,/serve\.mjs --agents/)
   for(const cmd of ['coyde-dispatch','coyde-mcp','coyde-connect'])assert.ok(read(manifest.bin[cmd]).startsWith('#!/usr/bin/env node'))
   const launch=read('CoYde.cmd')
@@ -54,6 +55,40 @@ test('a second launcher can recognize a local CoYde listener without exposing pr
   const response=await fetch('http://127.0.0.1:'+server.address().port+'/')
   assert.equal(response.headers.get('x-coyde-local'),'1')
   assert.ok(!(await response.text()).includes(dir))
+})
+
+test('the six companion cutouts are public assets, unrelated files and private state are not cacheable artwork',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'coyde-art-'))
+  const server=await startServer({dir,port:0})
+  t.after(async()=>{await server.shutdown();rmSync(dir,{recursive:true,force:true})})
+  const origin='http://127.0.0.1:'+server.address().port
+  const hashes=new Set()
+  for(const character of ['dragon','fish','fox']){
+    let size
+    for(const expression of ['','-happy']){
+      const name=character+expression+'.png'
+      const art=await fetch(origin+'/'+name)
+      assert.equal(art.status,200,name)
+      assert.equal(art.headers.get('content-type'),'image/png')
+      assert.match(art.headers.get('cache-control'),/^private, max-age=\d+$/)
+      const bytes=Buffer.from(await art.arrayBuffer())
+      assert.deepEqual(bytes,readFileSync(path('ui/'+name)))
+      assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a')
+      const width=bytes.readUInt32BE(16)
+      assert.ok(width>=1024 && width===bytes.readUInt32BE(20))
+      assert.equal(bytes[25],6,'PNG must carry alpha')
+      if(size)assert.equal(width,size,'expression and portrait dimensions agree')
+      size=width
+      hashes.add(createHash('sha256').update(bytes).digest('hex'))
+    }
+  }
+  assert.equal(hashes.size,6)
+  for(const url of ['/crew.png','/ui/other.png','/fish.png.bak']){
+    const miss=await fetch(origin+url)
+    assert.equal(miss.status,404)
+    assert.match(miss.headers.get('cache-control'),/no-store/)
+  }
+  assert.match((await fetch(origin+'/')).headers.get('cache-control'),/no-store/)
 })
 
 test('the public replay is backed by the reviewed examples, unchanged test data and the original failing input',async()=>{

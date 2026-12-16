@@ -45,7 +45,7 @@ export function nav(state,job,dark){
     <div class="side-footer"><div class="side-label">${state.direct.routes?t('API 主副模型','API models'):t('本机执行端','Local CLIs')}${tool('refresh',t('刷新状态','Refresh status'),'clock')}</div>
     ${state.direct.routes?['lead','deputy'].map(id=>`<button data-do="connections" class="endpoint model-endpoint" title="${e(state.direct.routes[id].model)}">${badge(id,'sm')}<span>${e(state.direct.routes[id].model)}</span><small>${agentName(id)}</small></button>`).join(''):['codex','zcode'].map(id=>`<button data-do="connections" class="endpoint">${badge(id,'sm')}${agentName(id)}
       <small class="${state.agents[id].available?'available':''}">${state.agents[id].available?t('已检测','Detected'):t('未接入','Offline')}</small></button>`).join('')}
-    <div class="bottom-bar"><a href="/about.html">${icon('info',15)}${t('关于 CoYde','About CoYde')}</a><span>v0.1</span></div></div>`
+    <div class="bottom-bar"><a href="/about.html">${icon('info',15)}${t('关于 CoYde','About CoYde')}</a><span>v0.1.2</span></div></div>`
   $('#top').innerHTML=`<div class="breadcrumb">${tool('sidebar',t('菜单','Menu'),'panel')}
     <span>${icon('folder')}${t('工作区','Workspace')}</span>${icon('right',13)}<strong>${t('Agent 调度台','Agent dispatch')}</strong></div>
     <div class="tools"><span class="local-state">${icon('shield',15)}${t('本地工作区','Local workspace')}</span>

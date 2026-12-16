@@ -1,221 +1,329 @@
-// Run with playwright-core on the module path or set COYDE_PLAYWRIGHT to its index.mjs.
-// This fixture never starts CoYde or reaches a model. All project snapshots are synthetic.
+// Exercise both real pages from a clean, loopback-only demo workspace. Never start a CLI or a model.
 import assert from 'node:assert/strict'
-import {createServer} from 'node:http'
-import {readFile, mkdir} from 'node:fs/promises'
+import {mkdir, mkdtemp, rm} from 'node:fs/promises'
 import {join} from 'node:path'
-import {fileURLToPath, pathToFileURL} from 'node:url'
+import {tmpdir} from 'node:os'
+import {pathToFileURL} from 'node:url'
+import {startServer} from '../bin/serve.mjs'
 
-const {chromium}=await import(process.env.COYDE_PLAYWRIGHT?pathToFileURL(process.env.COYDE_PLAYWRIGHT).href:'playwright-core')
-const ui=fileURLToPath(new URL('../ui/', import.meta.url))
-const dest=process.env.COYDE_SCREENSHOTS
-const styles=process.env.COYDE_FIXTURE_UI||ui
-const html=studio=>`<!doctype html><html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:,"><link rel="stylesheet" href="/${studio?'studio':'style'}.css">
-<link rel="stylesheet" href="/companions.css"><script type="module" src="/fixture.js"></script></head>
-<body><aside id="sidebar"><div class="brand">CoYde</div><button data-pets class="nav">工作伙伴</button>
-<div id="projects" class="history">Projects</div><footer class="side-footer">Local</footer></aside>
-<main><header id="${studio?'topbar':'top'}"><button id="toggle">Theme</button></header>
-<div class="stage"><button id="project">Dispatch</button></div></main>
-<dialog id="dialog"></dialog></body></html>`
-const fixture=`import {initCompanions} from '/companions.js'
-window.pets=initCompanions()
-window.once=window.pets===initCompanions()
-document.querySelector('#toggle').onclick=()=>document.body.classList.toggle('dark')
-document.querySelector('#project').onclick=()=>document.body.dataset.click='ok'`
-const files=new Map([['/', ['text/html',html(false)]], ['/studio.html', ['text/html',html(true)]],
-  ['/fixture.js',['text/javascript',fixture]]])
-for (const path of ['companions.js','companions.css','style.css','studio.css']) {
-  const root=path.startsWith('companions.')?ui:styles
-  files.set('/'+path,[path.endsWith('.js')?'text/javascript':'text/css',await readFile(join(root,path))])
-}
-const server=createServer((req,res)=>{
-  if(!files.has(req.url))return res.writeHead(404).end()
-  const [type,body]=files.get(req.url)
-  res.writeHead(200,{'Content-Type':type+'; charset=utf-8','Content-Security-Policy':"default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'"})
-  res.end(body)
-})
-await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
-const origin='http://127.0.0.1:'+server.address().port
-const errors=[]
-let browser
+const {chromium}=await import(process.env.COYDE_PLAYWRIGHT?pathToFileURL(process.env.COYDE_PLAYWRIGHT):'playwright-core')
+const output=process.env.COYDE_SCREENSHOTS
+if(output)await mkdir(output,{recursive:true})
+const dir=await mkdtemp(join(output||tmpdir(),'coyde-companions-'))
+const key='coyde.companions.v1'
+const kinds=['dragon','fish','fox']
+let server,browser
 try{
+  server=await startServer({dir,port:0,direct:true,providerCall:async()=>{throw Error('Unexpected model call')}})
+  const origin='http://127.0.0.1:'+server.address().port
   browser=await chromium.launch({channel:process.env.COYDE_BROWSER||'chrome',headless:true})
   const page=await browser.newPage({viewport:{width:1440,height:930}})
+  const errors=[]
+  const portraits=new Set()
+  let broken=false
   await page.route('**/*',route=>{
     const url=new URL(route.request().url())
-    if(url.origin===origin&&files.has(url.pathname))return route.continue()
-    errors.push('unexpected network request '+url.pathname)
-    return route.abort()
+    if(url.origin!==origin){
+      errors.push('External request '+url.origin)
+      return route.abort()
+    }
+    if(broken&&url.pathname==='/dragon-happy.png')return route.fulfill({status:200,contentType:'image/png',body:'invalid'})
+    return route.continue()
   })
-  page.on('pageerror',e=>errors.push(e.message))
+  page.on('pageerror',err=>errors.push(err.message))
   page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())})
-  page.setDefaultTimeout(4500)
-  const key='coyde.companions.v1'
-  const prefs=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key)
-  const shot=async name=>{
-    if(!dest)return
-    await mkdir(dest,{recursive:true})
-    await page.screenshot({path:join(dest,name+'.png'),animations:'disabled'})
-  }
-  const click=async name=>(await panel.isVisible()?panel:page).locator(`[data-pal="${name}"]:visible`).first().click()
-  const panel=page.locator('.cyp-dialog')
+  page.on('response',res=>{
+    const path=new URL(res.url()).pathname
+    if(res.status()>=400)errors.push([path,res.status()])
+    if(path.endsWith('.png')&&res.headers()['content-type']?.startsWith('image/png'))portraits.add(path)
+  })
+  page.setDefaultTimeout(6000)
   const dock=page.locator('.cyp-dock')
-  const border=page.locator('.cyp-frame')
-  const open=()=>page.locator('[data-pets]').click()
-  const checkFit=async()=>{
-    const overflow=await page.evaluate(()=>['body','main','.cyp-dialog[open]','.cyp-dock'].filter(sel=>{
-      const el=document.querySelector(sel)
-      return el && el.scrollWidth>el.clientWidth+1
-    }))
-    assert.deepEqual(overflow,[])
+  const panel=page.locator('.cyp-dialog')
+  const frame=page.locator('.cyp-frame')
+  const button=name=>page.locator(`[data-do="${name}"]:visible`).first()
+  const pal=name=>panel.locator(`[data-pal="${name}"]:visible`)
+  const rail=name=>dock.locator(`[data-pal="${name}"]:visible`)
+  const prefs=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key)
+  const setPrefs=async options=>{
+    await page.evaluate(([key,options])=>localStorage.setItem(key,JSON.stringify(options)),[key,options])
+    await page.reload()
   }
-  await page.goto(origin)
-  assert.equal(await page.evaluate(()=>window.once),true)
-  assert.equal(await page.locator('dialog').count(),1,'Do not add a second dialog while the host owns its forms')
-  assert.equal(await border.count(),1)
-  assert.equal(await border.getAttribute('data-frame'),'blue')
-  assert.equal(await border.evaluate(el=>getComputedStyle(el).pointerEvents),'none')
-  assert.equal(await dock.isVisible(),false)
-  await page.locator('#project').click()
-  assert.equal(await page.getAttribute('body','data-click'),'ok')
-  await open()
-  await checkFit()
-  await shot('choose')
-  await click('greet')
-  assert.equal((await prefs())?.active??null,null)
-  await click('pause')
-  assert.equal((await prefs()).paused,true)
-  await click('pause')
-  assert.equal((await prefs()).paused,false)
-  await click('adopt')
-  assert.equal((await prefs()).active,'dragon')
-  assert.equal((await prefs()).frame,'dragon')
-  await click('pat')
+  const dismiss=async()=>{
+    await pal('dismiss').click()
+    await panel.waitFor({state:'detached'})
+  }
+  const home=async(path='/')=>{
+    await page.goto(origin+path)
+    await page.locator('[data-pets]').waitFor({state:'attached'})
+  }
+  const shot=async name=>{
+    await page.evaluate(async()=>{
+      await document.fonts.ready
+      await Promise.all([...document.images].map(img=>img.decode()))
+    })
+    if(output)await page.screenshot({path:join(output,'pals-'+name+'.png'),animations:'disabled'})
+  }
+  const size=async(width,height)=>{
+    await page.setViewportSize({width,height})
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
+  }
+  const layout=async()=>{
+    const report=await page.evaluate(()=>{
+      const problems=[]
+      const q=s=>document.querySelector(s)
+      const rect=el=>el.getBoundingClientRect()
+      const dialog=q('.cyp-dialog[open]')
+      const dock=q('.cyp-dock')
+      const visible=el=>el&&el.clientWidth&&el.clientHeight
+      for(const node of document.querySelectorAll('body,main,#sidebar,.cyp-dock,dialog[open],.cyp-choices,.cyp-toolbar,.cyp-option,.cyp-title,.cyp-controls')){
+        if(visible(node)&&node.scrollWidth>node.clientWidth+1)problems.push('Overflow '+(node.id||node.className)+' by '+(node.scrollWidth-node.clientWidth)+'px')
+      }
+      if(dialog){
+        const choices=[...dialog.querySelectorAll('.cyp-option')]
+        if(choices.length!==3)problems.push('Missing portrait choices')
+        for(const option of choices){
+          const art=rect(option.querySelector('.cyp-portrait'))
+          const text=rect(option.querySelector('.cyp-title'))
+          if(art.bottom>text.top+1||Math.abs(art.width-art.height)>1)problems.push('Crowded or stretched portrait')
+          if(art.width<(innerWidth>1000?220:Math.min(90,innerWidth*.25)))problems.push('Chooser too small')
+        }
+        if(innerHeight>=640&&dialog.scrollHeight>dialog.clientHeight+1)problems.push('Unnecessary chooser scroll')
+      }else if(visible(dock)){
+        const box=rect(dock)
+        if(box.left<0||box.right>innerWidth+1||box.top<0||box.bottom>innerHeight+1)problems.push('Dock outside viewport')
+        const rail=q('#sidebar')
+        if(rail.contains(dock)&&innerHeight>=720&&rail.scrollHeight>rail.clientHeight+1)problems.push('Sidebar is clipped')
+        const picture=dock.querySelector('.cyp-portrait')
+        if(visible(picture)&&rail.contains(dock)&&innerWidth>=1180&&innerHeight>=768&&rect(picture).width<183)problems.push('Dock too small')
+        for(const el of document.querySelectorAll('#project,.workspace,.stage,#composer,#messages,#projects,.history,.side-footer,#sidebar footer,#top,#topbar')){
+          if(!visible(el))continue
+          const r=rect(el)
+          if(Math.min(r.bottom,box.bottom)>Math.max(r.top,box.top)+1&&Math.min(r.right,box.right)>Math.max(r.left,box.left)+1)problems.push('Dock obscures '+(el.id||el.className))
+        }
+        for(const el of dock.querySelectorAll('button')){
+          if(!visible(el))continue
+          const b=rect(el)
+          if(!el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)))problems.push('Covered '+el.dataset.pal)
+        }
+      }
+      return problems
+    })
+    assert.deepEqual(report,[],JSON.stringify(page.viewportSize())+' '+report.join(', '))
+  }
+  const imageReady=(scope,id)=>scope.locator(`.cyp-portrait[data-kind="${id}"] img.cyp-happy`).waitFor({state:'attached'})
+  const changed=async(scope,id)=>{
+    const target=scope.locator(`.cyp-portrait[data-kind="${id}"]`)
+    await target.locator('.cyp-gain').filter({hasText:'+1 XP'}).waitFor()
+    await page.waitForFunction(el=>getComputedStyle(el.querySelector('.cyp-happy')).opacity==='1',await target.elementHandle())
+    assert.equal(await scope.locator('.cyp-portrait[data-reaction]').count(),1)
+  }
+  const update=async(status,task='running',revision=1,mode='native')=>page.evaluate(async data=>{
+    const {initCompanions}=await import('/companions.js')
+    initCompanions().update(data)
+  },{id:'secret-synthetic-id',lead:mode==='api'?'lead':'codex',status,mode,revision,
+    tasks:[{id:'private-synthetic-task',status:task,attempts:1,owner:mode==='api'?'deputy':'zcode'}]})
+
+  await home()
+  assert.equal(await page.locator('dialog').count(),1)
+  assert.equal(await frame.getAttribute('data-frame'),'blue')
+  assert.equal(await frame.evaluate(el=>getComputedStyle(el).pointerEvents),'none')
+  assert.equal(await dock.isVisible(),true,'New installs must show the silver dragon')
+  await imageReady(dock,'dragon')
+  assert.equal(await dock.locator('.cyp-rest').getAttribute('src'),'/dragon.png')
+  assert.match(await dock.innerText(),/演练待启动/)
+  assert.equal(portraits.has('/fox-happy.png'),false)
+  await layout()
+  await shot('welcome')
+  // Moving a portrait must never earn XP or leave the controls off-screen.
+  const drag=async (x,y)=>{
+    const box=await rail('pat').boundingBox()
+    await page.mouse.move(box.x+box.width*.5,box.y+box.height*.5)
+    await page.mouse.down()
+    await page.mouse.move(x,y,{steps:10})
+    await page.mouse.up()
+  }
+  const isFloating=()=>dock.evaluate(el=>el.classList.contains('cyp-floating'))
+  await drag(650,390)
+  assert.ok(await isFloating(),'drag out of sidebar')
+  assert.equal((await prefs()).xp.dragon,0)
+  assert.equal(await dock.locator('.cyp-float-xp:visible').innerText(),'0 / 8')
+  const moved=await dock.boundingBox()
+  assert.ok(moved.width>=280 && Math.abs(moved.x+moved.width/2-650)<2)
+  await page.reload()
+  await imageReady(dock,'dragon')
+  const restored=await dock.boundingBox()
+  assert.ok(Math.abs(moved.x-restored.x)<1 && Math.abs(moved.y-restored.y)<1)
+  await rail('float').press('ArrowRight')
+  assert.ok((await dock.boundingBox()).x>restored.x)
+  await drag(1438,928)
+  const edge=await dock.boundingBox()
+  assert.ok(edge.x+edge.width<=1436 && edge.y+edge.height<=926)
+  await shot('floating')
+  await size(390,844)
+  assert.equal(await isFloating(),false)
+  await layout()
+  await size(1440,930)
+  assert.ok(await isFloating())
+  await rail('float').click()
+  assert.equal(await isFloating(),false)
+  assert.equal(await dock.locator('.cyp-float-xp:visible').count(),0)
+  await rail('float').click()
+  assert.ok(await isFloating())
+  await rail('collapse').click()
+  assert.equal(await rail('pat').count(),0)
+  await rail('collapse').click()
+  await rail('float').press('Escape')
+  assert.equal(await isFloating(),false)
+  assert.equal((await prefs()).xp.dragon,0)
+  await layout()
+  await rail('pat').click()
+  await changed(dock,'dragon')
   assert.equal((await prefs()).xp.dragon,1)
-  await shot('dragon')
-  await page.keyboard.press('Escape')
-  await panel.waitFor({state:'detached'})
-  await dock.waitFor()
-  await click('collapse')
+  await shot('pet')
+  await dock.locator('.cyp-portrait[data-reaction]').waitFor({state:'detached'})
+  await page.locator('[data-pets]').click()
+  await layout()
+  await shot('choose')
+  await pal('adopt').click()
+  assert.equal((await prefs()).active,'dragon')
+  await pal('pause').click()
+  assert.equal((await prefs()).paused,true)
+  await pal('pause').click()
+  for(const id of kinds){
+    if(id!=='dragon')await pal('choose-'+id).click()
+    await imageReady(panel,id)
+    const old=await prefs()
+    await pal('pat').click()
+    await changed(panel,id)
+    assert.equal((await prefs()).xp[id],old.xp[id]+1)
+    assert.equal((await prefs()).active,old.active,'Preview must not switch the adopted companion')
+    await shot('smile-'+id)
+    if(id!=='dragon')await pal('adopt').click()
+    assert.equal((await prefs()).active,id)
+    assert.equal((await prefs()).frame,id)
+  }
+  await pal('frame-blue').click()
+  assert.equal((await prefs()).active,'fox')
+  assert.equal(await frame.getAttribute('data-frame'),'blue')
+  await dismiss()
+  const clean=await page.evaluate(async kinds=>{
+    const results=[]
+    for(const id of kinds){
+      const frames=[]
+      for(const suffix of ['','-happy']){
+        const img=new Image()
+        img.src='/'+id+suffix+'.png'
+        await img.decode()
+        const canvas=document.createElement('canvas')
+        canvas.width=canvas.height=160
+        const ctx=canvas.getContext('2d')
+        ctx.drawImage(img,0,0,160,160)
+        const pixels=ctx.getImageData(0,0,160,160).data
+        const transparent=pixels.filter((v,i)=>i%4===3&&v<12).length
+        if(img.naturalWidth<768||img.naturalWidth!==img.naturalHeight||transparent<500||transparent>21000)results.push('Invalid transparent square '+img.src)
+        frames.push(pixels)
+      }
+      const differences=frames[0].filter((v,i)=>Math.abs(v-frames[1][i])>30).length
+      if(differences<200)results.push('No expression change '+id)
+    }
+    return results
+  },kinds)
+  assert.deepEqual(clean,[])
+  for(const id of kinds)for(const suffix of ['','-happy'])assert.ok(portraits.has('/'+id+suffix+'.png'))
+  await rail('collapse').click()
   await page.reload()
   assert.equal((await prefs()).collapsed,true)
-  await click('collapse')
-  await click('pat')
-  assert.equal((await prefs()).xp.dragon,2)
-  for(let i=0;i<6;i++)await click('pat')
-  assert.match(await dock.locator('.cyp-id').innerText(),/Lv\. 2/)
-  await page.locator('#toggle').click()
-  await open()
-  await click('choose-fish')
-  assert.equal((await prefs()).active,'dragon','preview must not switch companions')
-  await click('greet')
-  assert.equal((await prefs()).xp.dragon,8)
-  assert.equal((await prefs()).xp.fish,0)
-  await click('adopt')
-  assert.equal((await prefs()).frame,'fish')
-  await shot('fish')
-  await click('frame-blue')
-  assert.equal((await prefs()).active,'fish')
-  assert.equal(await border.getAttribute('data-frame'),'blue')
-  await click('frame-fish')
-  await click('dismiss')
-  const update=(status,task='running',revision=1,mode='native')=>page.evaluate(
-    data=>window.pets.update(data),
-    {id:'secret-synthetic-id',lead:'codex',status,mode,revision,tasks:[{id:'private-synthetic-task',status:task,attempts:1,owner:'zcode'}]})
+  await layout()
+  await rail('collapse').click()
   await update('running')
   assert.match(await dock.innerText(),/ZCode|执行/)
   await update('reviewing','done',2)
-  const earned=(await prefs()).xp.fish
-  assert.ok(earned>0)
+  const earned=(await prefs()).xp.fox
+  assert.equal(earned,3)
   await update('reviewing','done',2)
   await update('ready','done',3)
-  assert.equal((await prefs()).xp.fish,earned)
+  assert.equal((await prefs()).xp.fox,earned)
   await update('accepted','done',4)
-  const complete=(await prefs()).xp.fish
-  assert.ok(complete>earned)
+  assert.equal((await prefs()).xp.fox,8)
+  assert.match(await dock.innerText(),/Lv\. ?2/)
+  assert.equal((await dock.innerText()).match(/Lv\. ?2/g)?.length,1)
+  assert.equal(await dock.locator('.cyp-status').textContent(),'升级啦！')
   await page.reload()
   await update('running')
   await update('accepted','done',4)
   await update('running','running',5,'demo')
   await update('accepted','done',6,'demo')
-  assert.equal((await prefs()).xp.fish,complete)
-  assert.doesNotMatch(JSON.stringify(await prefs()),/secret-synthetic-id|private-synthetic-task/)
-  const direct=status=>page.evaluate(value=>window.pets.update({
-    id:'direct-job',status:value==='done'?'reviewing':'running',mode:'api',lead:'lead',
-    revision:value==='done'?2:1,tasks:[{id:'task',owner:'deputy',attempts:1,status:value}]
-  }),status)
-  await direct('running')
+  assert.equal((await prefs()).xp.fox,8)
+  await update('running','running',1,'api')
   assert.match(await dock.innerText(),/副手/)
-  assert.equal(await dock.locator('.cyp-prop').isVisible(),true)
-  await direct('done')
-  assert.equal((await prefs()).xp.fish,complete+2)
-  await page.evaluate(()=>{
-    const bar=document.querySelector('#sidebar')
-    bar.querySelector('.cyp-dock')?.remove()
-    bar.innerHTML=bar.innerHTML
-    document.documentElement.lang='en'
-  })
-  await dock.waitFor()
-  await open()
-  assert.match(await panel.innerText(),/Companions/i)
-  await click('choose-fox')
-  await click('adopt')
-  await page.evaluate(()=>window.pets.update({id:'review',status:'ready',mode:'api',lead:'lead',revision:5,tasks:[]}))
-  assert.equal(await panel.locator('.cyp-check').isVisible(),false)
-  await page.evaluate(()=>window.pets.update({id:'review',status:'accepted',mode:'api',lead:'lead',revision:6,tasks:[]}))
-  assert.equal(await panel.locator('.cyp-check').isVisible(),true)
-  await click('dismiss')
-  await page.setViewportSize({width:390,height:844})
-  await page.locator('main .cyp-dock').waitFor()
-  await checkFit()
-  await page.locator('.cyp-dock [data-pal="open"]').click()
-  await checkFit()
-  await shot('fox-phone')
-  await click('frame-off')
-  assert.equal(await border.isVisible(),false)
-  await click('dismiss')
-  await page.goto(origin+'/studio.html')
-  await page.locator('main .cyp-dock').waitFor()
-  assert.equal((await prefs()).active,'fox')
-  assert.equal(await border.isVisible(),false)
-  await page.locator('.cyp-dock [data-pal="open"]').click()
-  await page.setViewportSize({width:320,height:640})
-  await checkFit()
-  assert.ok(await panel.evaluate(el=>el.scrollHeight<=el.clientHeight))
-  await click('frame-fox')
-  await click('disable')
-  assert.equal(await dock.isVisible(),false)
-  assert.equal(await border.isVisible(),false)
-  await page.setViewportSize({width:1280,height:780})
+  await update('decision','done',2,'api')
+  assert.equal((await prefs()).xp.fox,10)
+  assert.doesNotMatch(JSON.stringify(await prefs()),/secret-synthetic-id|private-synthetic-task/)
+  for(const pageName of ['board','studio']){
+    await home(pageName==='board'?'/':'/studio.html')
+    for(const [lang,dark] of [['zh',false],['en',true],['zh',true],['en',false]]){
+      if(await page.evaluate(lang=>!document.documentElement.lang.startsWith(lang),lang))await button('language').click()
+      if(await page.evaluate(()=>document.body.classList.contains('dark'))!==dark)await button('theme').click()
+      await page.waitForFunction(([lang,dark])=>document.documentElement.lang.startsWith(lang)&&document.body.classList.contains('dark')===dark,[lang,dark])
+      for(const [w,h] of [[1600,1000],[1440,900],[1366,768],[1280,720],[1024,768],[800,680],[768,1024],[390,844],[320,640],[568,320]]){
+        await size(w,h)
+        await layout()
+        const capture=[1440,390].includes(w)&&((lang==='zh'&&!dark)||(lang==='en'&&dark))
+        const suffix=pageName+'-'+w+'-'+lang+(dark?'-dark':'')
+        if(capture)await shot(suffix)
+        if(![1440,390,320,568].includes(w))continue
+        await rail('open').click()
+        await imageReady(panel,'fox')
+        await layout()
+        assert.match(await panel.innerText(),lang==='en'?/Companions/:/工作伙伴/)
+        if(capture)await shot(suffix+'-chooser')
+        await dismiss()
+      }
+    }
+  }
+  await size(1280,800)
+  await setPrefs({active:'fish',frame:'dragon',collapsed:false,paused:true,xp:{dragon:1,fish:25,fox:4},seen:['abc']})
+  await imageReady(dock,'fish')
+  assert.match(await dock.innerText(),/Lv\. ?4/)
+  assert.equal(await frame.getAttribute('data-frame'),'dragon')
+  await rail('pat').click()
+  await changed(dock,'fish')
+  assert.equal((await prefs()).xp.fish,26)
+  await rail('float').click()
+  assert.ok(await isFloating())
+  await rail('pat').click()
+  assert.equal(await dock.locator('.cyp-float-xp:visible').innerText(),'3 / 8')
+  await rail('float').click()
+  await rail('open').click()
+  await pal('frame-off').click()
+  assert.equal(await frame.isVisible(),false)
+  await pal('disable').click()
   await page.reload()
   assert.equal(await dock.isVisible(),false)
-  assert.equal((await prefs()).xp.fish,complete+2)
-  await page.evaluate(key=>localStorage.setItem(key,'{"active":"__proto__","frame":"constructor"}'),key)
-  await page.reload()
-  assert.equal(await dock.isVisible(),false)
-  assert.equal(await border.getAttribute('data-frame'),'blue')
+  assert.equal((await prefs()).xp.fish,27)
+  await setPrefs({active:null,frame:'off',xp:{fox:19}})
+  assert.equal(await dock.isVisible(),false,'Legacy opt-out must survive migration')
   await page.emulateMedia({reducedMotion:'reduce'})
-  await open()
-  await click('choose-fox')
-  await click('adopt')
-  await page.waitForFunction(()=>!document.querySelector('.cyp-dialog').getAnimations({subtree:true}).some(a=>a.effect.getTiming().iterations===Infinity))
-  await page.evaluate(()=>window.pets.destroy())
-  assert.equal(await panel.count(),0)
-  assert.equal(await dock.count(),0)
-  assert.equal(await border.count(),0)
-  await page.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Storage blocked','SecurityError')}}))
-  await page.reload()
-  await open()
-  assert.match(await panel.innerText(),/临时模式/)
-  await click('adopt')
-  await click('pat')
-  await click('dismiss')
-  assert.equal(await dock.isVisible(),true)
+  await page.locator('[data-pets]').click()
+  await pal('choose-fox').click()
+  await pal('adopt').click()
+  await imageReady(panel,'fox')
+  await pal('pat').click()
+  await changed(panel,'fox')
+  assert.deepEqual(await panel.evaluate(el=>el.getAnimations({subtree:true}).map(a=>a.animationName||a.transitionProperty)),[])
+  await page.keyboard.press('Escape')
+  await panel.waitFor({state:'detached'})
+  broken=true
+  await setPrefs({active:'dragon',frame:'blue'})
+  await rail('pat').click()
+  await dock.locator('.cyp-gain').filter({hasText:'+1 XP'}).waitFor()
+  assert.equal(await dock.locator('.cyp-rest').evaluate(img=>img.complete&&img.naturalWidth>0&&getComputedStyle(img).opacity==='1'),true)
+  assert.equal(await dock.locator('.cyp-happy').count(),0)
   assert.deepEqual(errors,[])
-  console.log('Companions passed · adoption, independent borders, pat, work XP, replay protection, persistence, layout, motion, CSP')
+  console.log('PASS · six transparent portraits, responsive layouts on both pages, reactions, isolated XP, persistence, legacy opt-out, frame controls and CSP')
 }finally{
   await browser?.close()
-  await new Promise(resolve=>server.close(resolve))
+  await server?.shutdown()
+  await rm(dir,{recursive:true,force:true,maxRetries:4,retryDelay:100})
 }
