@@ -1,6 +1,8 @@
 # CoYde
 
-**One lead. One lower-cost deputy. The developer has the last word.**
+**We fixed the lack of CoYde in a world with Codex and ZCode.**
+
+One lead. One lower-cost deputy. The developer has the last word.
 
 [简体中文](README.md) · [Windows x64 portable build](https://github.com/moonlight54321/CoYde/releases/latest) · [Public feedback](https://github.com/moonlight54321/CoYde/issues)
 

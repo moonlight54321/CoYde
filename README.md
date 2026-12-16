@@ -1,7 +1,8 @@
 <div align="center">
   <img src="ui/mark.svg" width="64" alt="">
   <h1>CoYde</h1>
-  <p><strong>一个让 AI 指挥 AI 写代码的开发者工作台</strong></p>
+  <p><strong>弥补了有 Codex 和 ZCode 却没有 CoYde 的缺点</strong></p>
+  <p>一个让 AI 指挥 AI 写代码的开发者工作台</p>
   <p>强主控负责派活和复核，低成本副手负责交付，你负责验收</p>
   <p>
     <a href="https://github.com/moonlight54321/CoYde/releases/latest">下载 Windows x64 便携版</a> ·
