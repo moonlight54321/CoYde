@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <title>会话与交接 · CoYde</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/studio.css">
+  <link rel="stylesheet" href="/companions.css">
+  <script type="module" src="/studio.js"></script>
+</head>
+<body>
+  <aside id="sidebar" aria-label="工作区"></aside>
+  <button id="scrim" type="button" data-do="dismiss" aria-label="关闭侧栏"></button>
+  <main>
+    <header id="topbar"></header>
+    <div class="stage">
+      <section id="conversation">
+        <header id="threadHeader"></header>
+        <section id="messages" tabindex="0"></section>
+        <form id="composer">
+          <textarea id="prompt" maxlength="16000" rows="2" spellcheck="false"></textarea>
+          <div class="toolbar"></div>
+        </form>
+      </section>
+      <aside id="packet" aria-label="交接包"></aside>
+    </div>
+  </main>
+  <input type="file" id="importFile" accept=".jsonl,.json,.txt,.md" hidden>
+  <dialog id="dialog" aria-labelledby="dialogTitle"></dialog>
+  <div id="notification" role="status" hidden></div>
+  <div id="dropZone" hidden></div>
+  <noscript>CoYde requires JavaScript</noscript>
+</body>
+</html>

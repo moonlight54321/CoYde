@@ -1,0 +1,1 @@
+[[-1, "invalid"], [0, "fast"], [99, "fast"], [100, "steady"], [499, "steady"], [500, "slow"], [900, "slow"], [1.5, "invalid"], ["50", "invalid"]]

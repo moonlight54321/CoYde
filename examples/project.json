@@ -1,0 +1,10 @@
+{
+  "title": "命令面板快捷搜索",
+  "brief": "让唯一的副手交付搜索和键盘控制，再编写回归测试。请主控检查中文输入法和空搜索。任务最多两项。",
+  "context": "使用 Node.js ES 模块与内置测试工具。交付 search.mjs、keys.mjs 和 test.mjs。搜索函数 search(items, query) 根据 title 匹配且保留顺序。shouldOpen(event) 接受 Ctrl+K 和 ⌘K，组合输入时返回 false。",
+  "lead": "codex",
+  "workers": ["zcode"],
+  "strategy": "pair",
+  "maxTasks": 2,
+  "checkPlan": true
+}

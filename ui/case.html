@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f7fc">
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/case.css">
+  <title>CoYde 实录 · 一条用例测出的漏判</title>
+  <script type="module" src="/case.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <a class="brand" href="/"><img src="/mark.svg" alt="" width="31" height="31">CoYde</a>
+    <span class="section">联调实录</span>
+    <nav><a href="/about.html">关于 CoYde</a><a href="/#sample" class="open">打开调度台 <span aria-hidden="true">↗</span></a></nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="overline"><span>CASE 01</span> Codex CLI × ZCode CLI</div>
+  <h1>主控通过了复核，<wbr>一条用例却没过</h1>
+  <p class="subtitle">延迟分级函数只接受非负整数。第一次交付把 <code>1.5</code> 毫秒归入了快速档，实跑才发现这次漏判</p>
+  <section class="bench" aria-label="比较两个函数">
+    <div class="bar"><h2>换一个输入试试</h2><span>浏览器本地运行 · 不调用模型</span></div>
+    <div class="line"><div id="probe" role="group" aria-label="测试输入，单位毫秒"></div><span class="expect">预期 <code id="expected">…</code></span></div>
+    <div class="versions" aria-live="polite">
+      <article id="before">
+        <div class="tag"><span>01 · 首次交付</span><small id="initialCount"></small></div>
+        <div class="returns"><code class="fn"></code><b>→</b><code id="beforeResult"></code><i></i></div>
+        <pre id="firstCode" aria-label="首版代码"></pre>
+      </article>
+      <article id="after">
+        <div class="tag"><span>02 · 指定返工后</span><small id="finalCount"></small></div>
+        <div class="returns"><code class="fn"></code><b>→</b><code id="afterResult"></code><i></i></div>
+        <pre id="finalCode" aria-label="修正版代码"></pre>
+      </article>
+    </div>
+    <p class="note" id="explain"></p>
+  </section>
+  <div class="route">
+    <article><span>01 / 分工</span><h3>两端并行交付</h3><p>Codex 拆解任务并编写九条用例，ZCode 负责函数。第一次静态复核给出通过</p></article>
+    <article><span>02 / 实测</span><h3>复现一个错误</h3><p>实跑发现小数输入处理有误。带着实际输出和预期值，只把函数退回 ZCode</p></article>
+    <article><span>03 / 恢复</span><h3>只重试复核</h3><p>修正版已交付，但复核响应格式有误。恢复已交付的两份文件，单独重试复核</p></article>
+    <article><span>04 / 复验</span><h3>测试文件保持原样</h3><p>原来的九项全部通过。另测空值、无穷大、布尔值等九项，修正版同样通过</p></article>
+  </div>
+  <details>
+    <summary>实测环境与复验方法</summary>
+    <p>两个临时客户端分别为 Codex CLI 0.178.0-alpha.5 与 ZCode CLI 0.18.4，共用本机 Qwen3-4B-Instruct-2507 Q4_K_M。测试只使用虚构工程，未使用两端的在线账号或默认云模型</p>
+    <p>每轮在独立测试目录运行。返工时载入首轮交付，单独重试复核时载入修正版。为兼容本机推理服务，使用结构化输出的复核请求省略了工具声明。此处只运行内置的两个已核对函数，不会执行工作区文件</p>
+    <p>工作台源码的 <code>examples/latency</code> 目录保留原始文件。在项目根目录运行 <code>node --test tests/release.test.mjs</code>，可重新核对三份文件的 SHA-256 和测试结果</p>
+    <div class="hashes" id="hashes"></div>
+  </details>
+</main>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090c13">
+  <meta name="description" content="CoYde 让一个强主控指挥一个低成本副手。连接 Codex 与 ZCode，也可以直接填一把 API Key。">
+  <title>CoYde · 一主一副，两位就够</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/about.css">
+  <script defer src="/about.js"></script>
+</head>
+<body>
+<header>
+  <a href="/" class="brand"><img src="/mark.svg" width="35" height="35" alt="">CoYde</a>
+  <span class="edition">DEVELOPER WORKBENCH</span>
+  <a href="/" class="back">进入工作台 <span aria-hidden="true">↗</span></a>
+</header>
+<main>
+  <section class="hero">
+    <div class="pitch">
+      <div class="pair"><span></span>Codex <i>×</i> ZCode</div>
+      <h1>强的拍板<br><strong>便宜的干活</strong></h1>
+      <p>一个主控拿主意、定分工、看结果<br class="large">一个低成本副手逐项交付，最后由你验收</p>
+      <div class="actions">
+        <a class="launch" href="/#sample">试跑一主一副 <b aria-hidden="true">→</b></a>
+        <a href="/case.html" class="proof">查看联调实录 ↗</a>
+      </div>
+    </div>
+    <section class="instrument" aria-label="交互式派工示意">
+      <div class="control">
+        <span>切换主控</span>
+        <div role="group" aria-label="主控">
+          <button type="button" data-lead="codex" aria-pressed="true">Codex</button>
+          <button type="button" data-lead="zcode" aria-pressed="false">ZCode</button>
+        </div>
+      </div>
+      <div class="circuit" aria-live="polite">
+        <svg viewBox="0 0 560 360" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="track" gradientUnits="userSpaceOnUse" x1="0" y1="36" x2="0" y2="330">
+              <stop stop-color="#7cabff"/><stop offset=".53" stop-color="#937cff"/><stop offset="1" stop-color="#5df7e4"/>
+            </linearGradient>
+            <path id="wire" d="M280 42 V60 Q280 84 235 84 H134 Q90 84 90 130 V164 Q90 190 130 190 H430 Q470 190 470 164 V145 M470 190 V226 Q470 254 431 254 H324 Q280 254 280 283 V325"/>
+          </defs>
+          <path class="ghost" d="M0 23 H38 L64 49 H189 M0 35 H32 L58 61 H142 L167 36 H227 M0 197 H20 L55 232 H144 L175 263 H206 M0 211 H14 L49 246 H134 L161 273 H177 L211 307 H256 M560 23 H522 L496 49 H371 M560 35 H528 L502 61 H418 L393 36 H333 M560 197 H540 L505 232 H416 L385 263 H354 M560 211 H546 L511 246 H426 L399 273 H383 L349 307 H304"/>
+          <use href="#wire" class="route"/>
+          <use href="#wire" class="pulse"/>
+          <g class="sockets"><circle cx="90" cy="114" r="4"/><circle cx="470" cy="114" r="4"/><circle cx="280" cy="261" r="4"/></g>
+        </svg>
+        <div class="component lead"><span class="chip" data-agent="codex" id="flowLead">Codex</span><b>拆解需求</b></div>
+        <div class="component first"><span class="chip" data-agent="zcode" id="flowFirst">ZCode</span><b>01 · 写模块</b></div>
+        <div class="component second"><span class="chip" data-agent="zcode" id="flowSecond">ZCode</span><b>02 · 写测试</b></div>
+        <span class="parallel">同一副手 →</span>
+        <div class="component review"><span class="chip" data-agent="codex" id="flowReview">Codex</span><b>汇总复核</b></div>
+      </div>
+      <div class="caption"><span>模型由各端设置 · 此处仅演示</span><span>01 / 02</span></div>
+    </section>
+  </section>
+  <section class="points" aria-label="工作台特性">
+    <article><span>01</span><h2>会话就是指挥席</h2><p>让当前 Codex 或 ZCode 会话只派一次活，取回文件后亲自复核</p></article>
+    <article><span>02</span><h2>一把 Key 配两位</h2><p>同一家服务可选两个模型。拆解和复核留给主控，副手默认只拿自己的材料</p></article>
+    <article><span>03</span><h2>只重做出错的部分</h2><p>退回一项，跟着更新它的下游。无关文件原样保留，还能恢复上一版</p></article>
+    <article><span>04</span><h2>复核完还要验收</h2><p>拿本地 JSON 做对照，用真实测试记录把关。数字和字符串不一致就拦住</p></article>
+  </section>
+  <section class="crew">
+    <div>
+      <span class="club">AFTER HOURS / 03</span>
+      <h2>上班只用两位<br><strong>下班可以养三位</strong></h2>
+      <p>GPT 银白龙娘、DeepSeek 鲸鱼女仆、GLM 黑白狐娘<br>接活有动作，验收涨经验。换伙伴、换边框，都不动你的模型</p>
+      <div class="actions"><a href="/#partners" class="crew-link">去领养一个伙伴 <b aria-hidden="true">→</b></a>
+        <a class="proof" href="https://github.com/moonlight54321/CoYde" rel="noreferrer noopener" target="_blank">GitHub ↗</a></div>
+    </div>
+    <img src="/crew.png" width="1536" height="1024" alt="银白龙娘在电脑前举手，蓝发鲸鱼女仆送来咖啡，黑白狐娘举着验收单">
+  </section>
+</main>
+<footer>
+  <div><span>挑战目标</span><q>我与Codex Zcode 合斩全球开发者工作台第一名</q></div>
+  <div><span>宣传署名</span><q>本工作台由ChatGPT6.3Astra持续模式耗时24小时开发</q></div>
+</footer>
+<div class="disclosure">独立开发者项目 · 「第一名」是挑战目标，「24小时」为创意文案。未获厂商背书，不代表独立排名或实测工时</div>
+</body>
+</html>

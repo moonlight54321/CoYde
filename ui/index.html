@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>CoYde · Agent 调度台</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/companions.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <aside id="sidebar" aria-label="CoYde"></aside>
+  <button id="scrim" type="button" data-do="sidebar" aria-label="Close menu"></button>
+  <main>
+    <header id="top"></header>
+    <div class="workspace">
+      <section id="project" aria-live="polite"><p class="loading">CoYde</p></section>
+      <section class="panel diagram">
+        <header id="graphTitle"></header>
+        <div id="surface"><div id="graph"></div></div>
+      </section>
+      <div class="lower">
+        <section class="panel details">
+          <header id="tabs" class="tabbar"></header>
+          <div id="detailBody"></div>
+        </section>
+        <section class="panel events">
+          <header id="eventTitle"></header>
+          <div id="events"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialogTitle"></dialog>
+  <div id="notification" role="status" hidden></div>
+  <noscript>CoYde requires JavaScript</noscript>
+</body>
+</html>
