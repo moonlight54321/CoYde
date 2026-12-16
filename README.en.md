@@ -1,6 +1,6 @@
 # CoYde
 
-**We fixed the lack of CoYde in a world with Codex and ZCode.**
+**Fixed a bug where having both Codex and ZCode still left you without CoYde.**
 
 One lead. One lower-cost deputy. The developer has the last word.
 
@@ -45,6 +45,8 @@ Merge the snippet into the chosen client and start a new session. Ask it to use 
 - Native client integration was exercised on Windows with synthetic loopback responses and a local model. The bundled cloud presets have transport tests. Account access, live cloud billing and relative model quality remain provider-specific.
 
 ## Companions
+
+[Download the standalone companion playground](https://github.com/moonlight54321/CoYde/releases/download/v0.1.2/CoYde-0.1.2-companions.html) and open the file in your browser. It works offline and keeps its own progress. The playground is in Chinese.
 
 The two agents are coding. You finally have time to pet a whale.
 

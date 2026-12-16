@@ -6,6 +6,7 @@
   <p>强主控负责派活和复核，低成本副手负责交付，你负责验收</p>
   <p>
     <a href="https://github.com/moonlight54321/CoYde/releases/latest">下载 Windows x64 便携版</a> ·
+    <a href="https://github.com/moonlight54321/CoYde/releases/download/v0.1.2/CoYde-0.1.2-companions.html">先摸一条鱼</a> ·
     <a href="README.en.md">English</a> ·
     <a href="docs/GUIDE.md">接入与派工</a> ·
     <a href="docs/TESTING.md">实测记录</a> ·
@@ -86,6 +87,8 @@ Key 由本机服务在进程内持有。刷新页面或关闭标签页后仍可�
 ## 审核员有话说
 
 **它俩写代码，我负责摸鱼**
+
+[下载单文件试玩页](https://github.com/moonlight54321/CoYde/releases/download/v0.1.2/CoYde-0.1.2-companions.html)，用浏览器打开就能摸头、切换伙伴和边框。无需联网或 API Key，试玩等级和正式工作台分开保存。
 
 <div align="center">
   <img src="ui/dragon.png" width="30%" alt="GPT 银白龙娘">
